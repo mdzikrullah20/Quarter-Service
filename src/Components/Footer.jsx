@@ -4,8 +4,44 @@ import { FaFacebookF, FaTwitter, FaInstagram, FaLinkedin, FaWhatsapp } from 'rea
 import { IoIosArrowForward, IoMdClose } from 'react-icons/io';
 import { BiMessageRoundedDots } from 'react-icons/bi';
 import { Link } from 'react-router-dom';
+import { useSiteData } from './SiteDataContext';
 
 export default function Footer() {
+  const { getSection } = useSiteData();
+  const content = getSection('footer', {
+    aboutHeading: 'About Us',
+    aboutText: 'We are a real estate company dedicated to helping you find your dream home. With over 1 million+ properties, we make it easy to buy, sell, or rent.',
+    phone: '+91 8084872966',
+    email: 'info@quarter.com',
+    address: '15/A, Nest Tower, NYC, USA',
+    quickLinksHeading: 'Quick Links',
+    quickLinks: [
+      { label: 'About Us', path: '/about' },
+      { label: 'Properties', path: '/properties' },
+      { label: 'Services', path: '/' },
+      { label: 'News & Blog', path: '/news' },
+      { label: 'Contact Us', path: '/contact' },
+    ],
+    servicesHeading: 'Our Services',
+    services: [
+      { label: 'Buy a Home', path: '/' },
+      { label: 'Rent a Home', path: '/' },
+      { label: 'Sell a Home', path: '/' },
+      { label: 'Property Management', path: '/' },
+      { label: 'Home Valuation', path: '/' },
+    ],
+    newsletterHeading: 'Newsletter',
+    newsletterText: 'Subscribe to our newsletter to get the latest updates and offers.',
+    newsletterPlaceholder: 'Your email address',
+    newsletterButton: 'Subscribe Now',
+    followHeading: 'Follow Us',
+    copyright: '© 2024 Real Estate. All rights reserved.',
+    policies: [
+      { label: 'Privacy Policy', path: '/' },
+      { label: 'Terms of Service', path: '/' },
+      { label: 'Cookie Policy', path: '/' },
+    ],
+  });
   const [isQuoteFormOpen, setIsQuoteFormOpen] = useState(false);
   const [formData, setFormData] = useState({
   
@@ -45,6 +81,8 @@ Message: ${formData.message}`;
     });
     setIsQuoteFormOpen(false);
   };
+
+  if (content.enabled === false) return null;
 
   return (
     <>
@@ -185,118 +223,67 @@ Message: ${formData.message}`;
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8'>
             {/* About Section */}
             <div>
-              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>About Us</h3>
+              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>{content.aboutHeading}</h3>
               <p className='text-gray-400 text-sm leading-relaxed mb-4 sm:mb-6'>
-                We are a real estate company dedicated to helping you find your dream home. 
-                With over 1 million+ properties, we make it easy to buy, sell, or rent.
+                {content.aboutText}
               </p>
               <div className='space-y-3'>
                 <div className='flex items-center gap-3'>
                   <MdPhone className='text-orange-500 text-xl flex-shrink-0' />
-                  <span className='text-sm'>+91 8084872966</span>
+                  <span className='text-sm'>{content.phone}</span>
                 </div>
                 <div className='flex items-center gap-3'>
                   <MdEmail className='text-orange-500 text-xl flex-shrink-0' />
-                  <span className='text-sm'>info@quarter.com</span>
+                  <span className='text-sm'>{content.email}</span>
                 </div>
                 <div className='flex items-start gap-3'>
                   <MdLocationOn className='text-orange-500 text-xl flex-shrink-0 mt-1' />
-                  <span className='text-sm'>15/A, Nest Tower, NYC, USA</span>
+                  <span className='text-sm'>{content.address}</span>
                 </div>
               </div>
             </div>
             {/* Quick Links */}
             <div className=''>
-              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>Quick Links</h3>
+              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>{content.quickLinksHeading}</h3>
               <ul className='space-y-3'>
-                <li>
-                  <Link to="/about"className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    About Us
+                {content.quickLinks.map((item) => <li key={item.label}>
+                  <Link to={item.path} className='group flex items-center gap-2 text-sm transition-colors hover:text-orange-500'>
+                    <IoIosArrowForward className='text-xs text-orange-500' />{item.label}
                   </Link>
-                </li>
-                <li>
-                  <Link to="/properties" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Properties
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/services" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Services
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/news" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    News & Blog
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Contact Us
-                  </Link>
-                </li>
+                </li>)}
               </ul>
             </div>
             {/* Services */}
             <div>
-              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>Our Services</h3>
+              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>{content.servicesHeading}</h3>
               <ul className='space-y-3'>
-                <li>
-                  <Link to="/" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Buy a Home
+                {content.services.map((item) => <li key={item.label}>
+                  <Link to={item.path} className='group flex items-center gap-2 text-sm transition-colors hover:text-orange-500'>
+                    <IoIosArrowForward className='text-xs text-orange-500' />{item.label}
                   </Link>
-                </li>
-                <li>
-                  <Link to="/" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Rent a Home
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Sell a Home
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/property-management" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Property Management
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/home-valuation" className='flex items-center gap-2 text-sm hover:text-orange-500 transition-colors group'>
-                    <IoIosArrowForward className='text-orange-500 text-xs' />
-                    Home Valuation
-                  </Link>
-                </li>
+                </li>)}
               </ul>
             </div>
                   {/* Newsletter */}
             <div>
-              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>Newsletter</h3>
+              <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>{content.newsletterHeading}</h3>
               <p className='text-gray-400 text-sm mb-4'>
-                Subscribe to our newsletter to get the latest updates and offers.
+                {content.newsletterText}
               </p>
               <div className='space-y-3'>
                 <input
                   type='email'
-                  placeholder='Your email address'  
+                  placeholder={content.newsletterPlaceholder}
                   className='w-full px-4 py-2.5 sm:py-3 text-sm bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-orange-500 transition-colors text-white'
                 />
                 <button className='w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 sm:py-3 text-sm rounded-lg transition-colors'>
-                  Subscribe Now
+                  {content.newsletterButton}
                 </button>           
               </div>
               
               {/* Social Media */}
               <div className='mt-6'>
-                <h4 className='text-white text-sm font-semibold mb-4'>Follow Us</h4>
+                <h4 className='text-white text-sm font-semibold mb-4'>{content.followHeading}</h4>
                 <div className='flex gap-3'>
                   <a href='/' className='bg-gray-800 hover:bg-orange-500 p-2.5 sm:p-3 rounded-lg transition-colors'>
                     <FaFacebookF className='text-base sm:text-lg' />
@@ -320,11 +307,9 @@ Message: ${formData.message}`;
         <div className='border-t border-gray-800'>
           <div className='max-w-7xl mx-auto px-4 sm:px-8 py-6'>
             <div className='flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-400'>
-              <p className='text-xs sm:text-sm text-center md:text-left'>© 2024 Real Estate. All rights reserved.</p>
+              <p className='text-xs sm:text-sm text-center md:text-left'>{content.copyright}</p>
               <div className='flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm'>
-                <a href='/' className='hover:text-orange-500 transition-colors'>Privacy Policy</a>
-                <a href='/' className='hover:text-orange-500 transition-colors'>Terms of Service</a>
-                <a href='/' className='hover:text-orange-500 transition-colors'>Cookie Policy</a>
+                {content.policies.map((item) => <a key={item.label} href={item.path} className='transition-colors hover:text-orange-500'>{item.label}</a>)}
               </div>
             </div>
           </div>

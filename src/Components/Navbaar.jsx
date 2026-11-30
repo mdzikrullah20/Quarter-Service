@@ -1,41 +1,81 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Logo from '../assets/Images/logo.png';
 import { CgSearch } from "react-icons/cg";
-import { RiAdminFill } from "react-icons/ri";
-import { FaShoppingCart } from "react-icons/fa";
+import { FaRegHeart } from "react-icons/fa";
 import { HiMenu, HiX } from "react-icons/hi";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { usePropertyCart } from "./PropertyCartContext";
+import { useSiteData } from "./SiteDataContext";
+import { defaultLatestNews } from "../data/latestNews";
 
 function Navbar() {
+  const { propertyIds } = usePropertyCart();
+  const { properties, sections, getSection } = useSiteData();
+  const navigate = useNavigate();
+  const navigation = getSection('navigation', {
+    logoImage: '',
+    contactEmail: 'info@quarter.com',
+    contactLocation: '15/A, Nest Tower, NYC',
+    searchPlaceholder: 'Search for properties, news, pages...',
+    links: [
+      { label: 'Home', path: '/' },
+      { label: 'About', path: '/about' },
+      { label: 'Properties', path: '/properties' },
+      { label: 'News', path: '/news' },
+      { label: 'Contact Us', path: '/contact' },
+    ],
+  });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
 
-  // Sample data for search - Replace this with your actual data
-  const allData = [
-    { id: 1, title: 'Modern Villa', type: 'Property', link: '/property/' },
-    { id: 2, title: 'Modern Apartment in Delhi', type: 'Property', link: '/property/' },
-    { id: 3, title: 'Real Estate Market Trends 2026', type: 'News', link: '/news/' },
-    { id: 4, title: 'Investment Tips for Property', type: 'News', link: '/news/' },
-    { id: 5, title: 'About Our Company', type: 'Page', link: '/about' },
-    { id: 6, title: 'Contact Information', type: 'Page', link: '/contact' },
-    { id: 7, title: 'Beachfront Property in Goa', type: 'Property', link: '/property/3' },
-    { id: 8, title: 'How to Buy Your First Home', type: 'News', link: '/news/' },
-  ];
+  const allData = useMemo(() => {
+    const pageResults = navigation.links.map((item, index) => ({
+      id: `page-${item.path}-${index}`,
+      title: item.label,
+      type: 'Page',
+      subtitle: item.path,
+      link: item.path,
+    }));
+    const propertyResults = properties.map((property) => ({
+      id: `property-${property.id}`,
+      title: property.address,
+      type: property.status,
+      subtitle: property.location,
+      link: `/properties/${property.id}`,
+      searchable: `${property.location} ${property.status} ${property.description} ${property.beds} beds ${property.bathrooms} baths ${property.sqft} sqft ${property.price} ${(property.amenities || []).join(' ')}`,
+    }));
+    const newsContent = sections.news || {};
+    const latestNewsContent = sections['latest-news'] || {};
+    const articleResults = [
+      ...(newsContent.featuredNews ? [newsContent.featuredNews] : []),
+      ...(newsContent.articles || []),
+      ...(latestNewsContent.items || defaultLatestNews),
+    ].map((article, index) => ({
+      id: `article-${index}-${article.title}`,
+      title: article.title,
+      type: article.category || 'News',
+      subtitle: article.date || '',
+      link: '/news',
+      searchable: `${article.excerpt || ''} ${article.category || ''}`,
+    }));
 
-  const handleSearch = (value) => {
-    setSearchQuery(value);
-    if (value.trim() === '') {
-      setSearchResults([]);
-      return;
-    }
+    return [...pageResults, ...propertyResults, ...articleResults];
+  }, [navigation.links, properties, sections]);
 
-    const filtered = allData.filter(item =>
-      item.title.toLowerCase().includes(value.toLowerCase()) ||
-      item.type.toLowerCase().includes(value.toLowerCase())
-    );
-    setSearchResults(filtered);
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return [];
+    return allData
+      .filter((item) => `${item.title} ${item.type} ${item.subtitle || ''} ${item.searchable || ''}`.toLowerCase().includes(query))
+      .slice(0, 8);
+  }, [allData, searchQuery]);
+
+  if (navigation.enabled === false) return null;
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    setIsSearchOpen(false);
   };
 
   return (
@@ -44,34 +84,33 @@ function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center">
-            <img src={Logo} alt="Logo" className="h-10 w-auto" />
+            <img src={navigation.logoImage || Logo} alt="Quarter Service" className="h-10 w-auto" />
           </Link>
     
           {/* Desktop Menu */}
           <div className="hidden md:flex space-x-8">
-            <Link to="/" className="text-gray-700 hover:text-orange-500 transition">Home</Link>
-            <Link to="/about" className="text-gray-700 hover:text-orange-500 transition">About</Link>
-            <Link to="/properties" className="text-gray-700 hover:text-orange-500 transition">Properties</Link>
-            <Link to="/news" className="text-gray-700 hover:text-orange-500 transition">News</Link>
-            <Link to="/contact" className="text-gray-700 hover:text-orange-500 transition">Contact Us </Link>
+            {navigation.links.map((item) => <Link key={item.path} to={item.path} className="text-gray-700 transition hover:text-orange-500">{item.label}</Link>)}
           </div>
 
           {/* Icons and Mobile Menu Button */}
           <div className="flex items-center space-x-4">
             {/* Search Icon */}
             <button
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              type="button"
+              onClick={() => {
+                if (isSearchOpen) clearSearch();
+                else setIsSearchOpen(true);
+              }}
               className="text-gray-700 hover:text-orange-500 transition text-xl"
+              aria-label={isSearchOpen ? 'Close search' : 'Open search'}
+              aria-expanded={isSearchOpen}
             >
               <CgSearch />
             </button>
 
-            <Link to="/admin" className="text-gray-700 hover:text-orange-500 transition text-xl hidden md:block">
-              <RiAdminFill />
-            </Link>
-
-            <Link to="/cart" className="text-gray-700 hover:text-orange-500 transition text-xl hidden md:block">
-              <FaShoppingCart />
+            <Link to="/saved-properties" aria-label={`Saved properties (${propertyIds.length})`} title="Saved properties" className="relative hidden text-xl text-gray-700 transition hover:text-orange-500 md:block">
+              <FaRegHeart />
+              {propertyIds.length > 0 && <span className="absolute -right-3 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-xs font-bold text-white">{propertyIds.length}</span>}
             </Link>
 
             {/* Mobile Menu Toggle */}
@@ -90,9 +129,17 @@ function Navbar() {
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search for properties, news, pages..."
+                placeholder={navigation.searchPlaceholder}
                 value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') clearSearch();
+                  if (event.key === 'Enter' && searchResults[0]) {
+                    navigate(searchResults[0].link);
+                    clearSearch();
+                  }
+                }}
+                aria-label="Search properties, news, and pages"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
                 autoFocus
               />
@@ -106,16 +153,13 @@ function Navbar() {
                   <Link
                     key={result.id}
                     to={result.link}
-                    onClick={() => {
-                      setIsSearchOpen(false);
-                      setSearchQuery('');
-                      setSearchResults([]);
-                    }}
+                    onClick={clearSearch}
                     className="block px-4 py-3 hover:bg-gray-50 border-b last:border-b-0 transition"
                   >
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className="text-gray-800 font-medium">{result.title}</h4>
+                        {result.subtitle && <p className="mt-1 text-xs text-gray-500">{result.subtitle}</p>}
                         <span className="text-xs text-gray-500 mt-1 inline-block">{result.type}</span>
                       </div>
                       <CgSearch className="text-gray-400 mt-1" />
@@ -126,7 +170,7 @@ function Navbar() {
             )}
 
             {/* No Results */}
-            {searchQuery && searchResults.length === 0 && (
+            {searchQuery.trim() && searchResults.length === 0 && (
               <div className="mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 text-center text-gray-500">
                 No results found for "{searchQuery}"
               </div>
@@ -138,27 +182,11 @@ function Navbar() {
         {isMenuOpen && (
           <div className="md:hidden border-t py-4">
             <div className="flex flex-col space-y-3">
-              <Link to="/" onClick={() => setIsMenuOpen(false)} className="text-gray-700 hover:text-orange-500 transition px-2 py-1">
-                Home
-              </Link>
-              <Link to="/about" onClick={() => setIsMenuOpen(false)} className="text-gray-700 hover:text-orange-500 transition px-2 py-1">
-                About
-              </Link>
-              <Link to="/properties" onClick={() => setIsMenuOpen(false)} className="text-gray-700 hover:text-orange-500 transition px-2 py-1">
-                Properties
-              </Link>
-              <Link to="/news" onClick={() => setIsMenuOpen(false)} className="text-gray-700 hover:text-orange-500 transition px-2 py-1">
-                News
-              </Link>
-              <Link to="/contact" onClick={() => setIsMenuOpen(false)} className="text-gray-700 hover:text-orange-500 transition px-2 py-1">
-                Contact Us
-              </Link>
+              {navigation.links.map((item) => <Link key={item.path} to={item.path} onClick={() => setIsMenuOpen(false)} className="px-2 py-1 text-gray-700 transition hover:text-orange-500">{item.label}</Link>)}
               <div className="border-t pt-3 flex space-x-4 px-2">
-                <Link to="/admin" className="text-gray-700 hover:text-orange-500 transition text-xl">
-                  <RiAdminFill />
-                </Link>
-                <Link to="/cart" className="text-gray-700 hover:text-orange-500 transition text-xl">
-                  <FaShoppingCart />
+                <Link to="/saved-properties" aria-label={`Saved properties (${propertyIds.length})`} title="Saved properties" className="relative text-xl text-gray-700 transition hover:text-orange-500">
+                  <FaRegHeart />
+                  {propertyIds.length > 0 && <span className="absolute -right-3 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-xs font-bold text-white">{propertyIds.length}</span>}
                 </Link>
               </div>
             </div>

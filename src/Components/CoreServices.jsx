@@ -1,7 +1,11 @@
 import React from 'react';
+import { useSiteData } from './SiteDataContext';
 
 export default function CoreServices() {
-  const services = [
+  const { getSection } = useSiteData();
+  const content = getSection('core-services', {
+    title: 'Our Core Services',
+    items: [
     {
       id: 1,
       title: 'Buy a home',
@@ -38,7 +42,9 @@ export default function CoreServices() {
       description: 'Over 1 million+ homes for sale available on the website, we can match you with a house you will want to call home.',
       icon: 'https://plus.unsplash.com/premium_photo-1661915661139-5b6a4e4a6fcc?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aG91c2V8ZW58MHx8MHx8fDA%3D',
     },
-  ];
+    ],
+  });
+  if (content.enabled === false) return null;
 
   return (
     <div className='w-full bg-slate-50 py-12 sm:py-16'>
@@ -46,14 +52,14 @@ export default function CoreServices() {
         {/* Header Section */}
         <div className='mb-10 sm:mb-12'>
           <h2 className='text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900'>
-            Our Core Services
+            {content.title}
           </h2>
           <div className="h-[2px] mt-4 bg-gradient-to-r from-orange-500 to-transparent w-32"></div>
         </div>
 
         {/* Cards Container */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
-          {services.map((service) => (
+          {content.items.map((service) => (
             <div
               key={service.id}
               className='bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col items-center text-center group cursor-pointer transform hover:-translate-y-2'

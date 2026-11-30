@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Services from "./page/Services";
 import About from "./Components/About";
 import Navbaar from "./Components/Navbaar";
@@ -7,20 +7,50 @@ import Footer from "./Components/Footer";
 import News from "./Components/News";
 import Contact from "./Components/Contact";
 import Properties from "./Components/Properties";
-function App() {
+import PropertyDetails from "./Components/PropertyDetails";
+import PropertyInquiryCart from "./Components/PropertyInquiryCart";
+import PropertyInquiry from "./Components/PropertyInquiry";
+import { PropertyCartProvider } from "./Components/PropertyCartContext";
+import { SiteDataProvider } from "./Components/SiteDataContext";
+import SiteMetadata from "./Components/SiteMetadata";
+import AdminPanel from "./Components/AdminPanel";
+
+function AppContent() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) {
+    return <Routes><Route path="/admin/*" element={<AdminPanel />} /></Routes>;
+  }
+
   return (
     <>
+      <SiteMetadata />
       <NavTop />
       <Navbaar />
         <Routes>
           <Route path="/" element={<Services />} />
           <Route path="/about" element={<About />} />
           <Route path="/properties" element={<Properties />} />
+          <Route path="/properties/:id" element={<PropertyDetails />} />
+          <Route path="/saved-properties" element={<PropertyInquiryCart />} />
+          <Route path="/property-inquiry" element={<PropertyInquiry />} />
+          <Route path="/cart" element={<Navigate to="/saved-properties" replace />} />
+          <Route path="/checkout" element={<Navigate to="/property-inquiry" replace />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="news" element={<News/>}/>
           <Route path="contact" element={<Contact />} />    
         </Routes>
       <Footer />
     </>
+  );
+}
+
+function App() {
+  return (
+    <PropertyCartProvider>
+      <SiteDataProvider>
+        <AppContent />
+      </SiteDataProvider>
+    </PropertyCartProvider>
   );
 }
 export default App;

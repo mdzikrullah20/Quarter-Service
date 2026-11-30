@@ -1,15 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSiteData } from './SiteDataContext';
 
 export default function StatsCounter() {
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef(null);
-
-  const stats = [
-    { end: 385, label: 'Properties to Rent' },
-    { end: 285, label: 'Properties to Sell' },
-    { end: 400, label: 'Properties to Under Offer' },
-    { end: 38, label: 'Square.ft', suffix: 'k' }
-  ];
+  const { getSection } = useSiteData();
+  const content = getSection('statistics', {
+    backgroundImage: 'https://haviosoft.com/bizrent/assets/images/fun-fact.png',
+    items: [
+      { end: 385, label: 'Properties to Rent' },
+      { end: 285, label: 'Properties to Sell' },
+      { end: 400, label: 'Properties to Under Offer' },
+      { end: 38, label: 'Square.ft', suffix: 'k' },
+    ],
+  });
+  const stats = content.items;
 
   useEffect(() => {
     const currentSection = sectionRef.current; // Store ref value in variable
@@ -34,12 +39,14 @@ export default function StatsCounter() {
     };
   }, []); // Empty dependency array is correct here
 
+  if (content.enabled === false) return null;
+
   return (
     <div 
       ref={sectionRef}
       className='relative w-full min-h-[500px] sm:min-h-[600px] lg:h-96 bg-cover bg-center bg-no-repeat flex items-center justify-center py-12 sm:py-16 lg:py-0 z-0'
       style={{
-        backgroundImage: `url('https://haviosoft.com/bizrent/assets/images/fun-fact.png')`,
+        backgroundImage: `url('${content.backgroundImage}')`,
       }}
     >
       {/* Overlay */}

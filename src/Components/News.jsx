@@ -7,8 +7,10 @@ import {
   DollarSign,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useSiteData } from "./SiteDataContext";
 export default function News() {
-  const featuredNews = {
+  const { getSection } = useSiteData();
+  const defaultFeaturedNews = {
     title: "Housing Market Shows Strong Growth in Q4 2025",
     excerpt:
       "Property values continue to rise as demand outpaces supply in major metropolitan areas across the country.",
@@ -19,7 +21,7 @@ export default function News() {
     category: "Market Trends",
   };
 
-  const newsArticles = [
+  const defaultNewsArticles = [
     {
       title: "Top 10 Neighborhoods for First-Time Homebuyers",
       excerpt:
@@ -148,6 +150,14 @@ export default function News() {
     },
   ];
 
+  const content = getSection('news', {
+    title: 'Real Estate News & Insights',
+    subtitle: 'Stay informed with the latest market trends, tips, and expert analysis',
+    articlesTitle: 'Latest Articles',
+    featuredNews: defaultFeaturedNews,
+    articles: defaultNewsArticles,
+  });
+  if (content.enabled === false) return null;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -155,11 +165,10 @@ export default function News() {
       <div className="bg-sky-950 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Real Estate News & Insights
+            {content.title}
           </h1>
           <p className="text-xl text-blue-100">
-            Stay informed with the latest market trends, tips, and expert
-            analysis
+            {content.subtitle}
           </p>
         </div>
       </div>
@@ -171,26 +180,26 @@ export default function News() {
             <div className="grid md:grid-cols-2 gap-0">
               <div className="h-64 md:h-auto">
                 <img
-                  src={featuredNews.image}
-                  alt={featuredNews.title}
+                  src=                  {content.featuredNews.image}
+                  alt={content.featuredNews.title}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-8 md:p-10 flex flex-col justify-center">
                 <span className="inline-block px-4 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-4 w-fit">
-                  {featuredNews.category}
+                  {content.featuredNews.category}
                 </span>
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                  {featuredNews.title}
+                  {content.featuredNews.title}
                 </h2>
                 <p className="text-gray-600 mb-6 text-lg">
-                  {featuredNews.excerpt}
+                  {content.featuredNews.excerpt}
                 </p>
                 <div className="flex items-center text-sm text-gray-500 mb-6">
                   <Calendar className="w-4 h-4 mr-2" />
-                  <span className="mr-4">{featuredNews.date}</span>
+                  <span className="mr-4">{content.featuredNews.date}</span>
                   <User className="w-4 h-4 mr-2" />
-                  <span>{featuredNews.author}</span>
+                  <span>{content.featuredNews.author}</span>
                 </div>
                 <Link to='/news/featured' className="flex items-center text-blue-600 font-semibold hover:text-blue-700 transition-colors">
                   Read Full Article
@@ -205,10 +214,10 @@ export default function News() {
           {/* News Articles */}
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">
-              Latest Articles
+              {content.articlesTitle}
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
-              {newsArticles.map((article, index) => (
+              {content.articles.map((article, index) => (
                 <div
                   key={index}
                   className=" bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 cursor-pointer"

@@ -2,45 +2,22 @@ import { useState, useEffect } from 'react';
 import { CiCalendarDate } from "react-icons/ci";
 import { MdOutlineKeyboardArrowLeft, MdChevronRight } from "react-icons/md";
 import { FaUserTie } from "react-icons/fa";
+import { useSiteData } from "./SiteDataContext";
+import { defaultLatestNews } from "../data/latestNews";
 
 export default function Latest() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
-
-  const data = [
-    {
-      image:
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&h=600&fit=crop",
-      title: "10 Brilliant Ways To Decorate Your Home",
-      date: "June 20, 2025",
-      category: "REAL ESTATE",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800&h=600&fit=crop",
-      title: "7 home trends that will shape your house in 2021",
-      date: "June 24, 2025",
-      category: "REAL ESTATE",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&h=600&fit=crop",
-      title: "Renovating a Living Room? Experts Share Their Secrets",
-      date: "June 29, 2024",
-      category: "REAL ESTATE",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&h=600&fit=crop",
-      title: "7 home trends that will shape your house in 2021",
-      date: "Jan 01, 2026",
-      category: "REAL ESTATE",
-    },
-  ];
+  const { getSection } = useSiteData();
+  const content = getSection('latest-news', {
+    title: 'Latest News Feeds',
+    items: defaultLatestNews,
+  });
+  const data = content.items;
 
   // Auto-play carousel
   useEffect(() => {
-    if (!isAutoPlay) return;
+    if (!isAutoPlay || data.length === 0) return;
     
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % data.length);
@@ -57,12 +34,14 @@ export default function Latest() {
     setCurrentIndex((prev) => (prev - 1 + data.length) % data.length);
   };
 
+  if (content.enabled === false || data.length === 0) return null;
+
   return (
     <div className="w-full bg-white py-12">
       {/* Header Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 mb-10">
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900">
-          Latest News Feeds
+          {content.title}
         </h2>
 
         {/* The animated accent line */}
