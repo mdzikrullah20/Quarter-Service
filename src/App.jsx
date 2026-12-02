@@ -6,10 +6,14 @@ import NavTop from "./Components/NavTop";
 import Footer from "./Components/Footer";
 import News from "./Components/News";
 import Contact from "./Components/Contact";
+import Review from "./Components/Review";
+import ServiceDetails from "./Components/ServiceDetails";
+import ServicesOverview from "./Components/ServicesOverview";
 import Properties from "./Components/Properties";
 import PropertyDetails from "./Components/PropertyDetails";
 import PropertyInquiryCart from "./Components/PropertyInquiryCart";
 import PropertyInquiry from "./Components/PropertyInquiry";
+import LatestNewsDetails from "./Components/LatestNewsDetails";
 import { PropertyCartProvider } from "./Components/PropertyCartContext";
 import { SiteDataProvider } from "./Components/SiteDataContext";
 import SiteMetadata from "./Components/SiteMetadata";
@@ -29,8 +33,12 @@ function AppContent() {
         <Routes>
           <Route path="/" element={<Services />} />
           <Route path="/about" element={<About />} />
+          <Route path="/services" element={<ServicesOverview />} />
+          <Route path="/services/:slug" element={<ServiceDetails />} />
+          <Route path="/reviews" element={<Review />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/properties/:id" element={<PropertyDetails />} />
+          <Route path="/news/article/:articleIndex" element={<LatestNewsDetails />} />
           <Route path="/saved-properties" element={<PropertyInquiryCart />} />
           <Route path="/property-inquiry" element={<PropertyInquiry />} />
           <Route path="/cart" element={<Navigate to="/saved-properties" replace />} />

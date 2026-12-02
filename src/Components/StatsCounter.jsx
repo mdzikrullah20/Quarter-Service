@@ -6,7 +6,7 @@ export default function StatsCounter() {
   const sectionRef = useRef(null);
   const { getSection } = useSiteData();
   const content = getSection('statistics', {
-    backgroundImage: 'https://haviosoft.com/bizrent/assets/images/fun-fact.png',
+    backgroundImage: 'https://images.unsplash.com/photo-1571979622878-622d38ec238c?q=80&w=2059&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     items: [
       { end: 385, label: 'Properties to Rent' },
       { end: 285, label: 'Properties to Sell' },
@@ -46,7 +46,11 @@ export default function StatsCounter() {
       ref={sectionRef}
       className='relative w-full min-h-[500px] sm:min-h-[600px] lg:h-96 bg-cover bg-center bg-no-repeat flex items-center justify-center py-12 sm:py-16 lg:py-0 z-0'
       style={{
-        backgroundImage: `url('${content.backgroundImage}')`,
+        backgroundImage: content.backgroundImage ? `url("${content.backgroundImage}")` : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundColor: '#1f2937',
       }}
     >
       {/* Overlay */}

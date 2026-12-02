@@ -5,6 +5,7 @@ import { IoIosArrowForward, IoMdClose } from 'react-icons/io';
 import { BiMessageRoundedDots } from 'react-icons/bi';
 import { Link } from 'react-router-dom';
 import { useSiteData } from './SiteDataContext';
+import { getServicePath } from '../data/servicePages';
 
 export default function Footer() {
   const { getSection } = useSiteData();
@@ -18,17 +19,18 @@ export default function Footer() {
     quickLinks: [
       { label: 'About Us', path: '/about' },
       { label: 'Properties', path: '/properties' },
-      { label: 'Services', path: '/' },
+      { label: 'Services', path: '/services' },
       { label: 'News & Blog', path: '/news' },
+      { label: 'Reviews', path: '/reviews' },
       { label: 'Contact Us', path: '/contact' },
     ],
     servicesHeading: 'Our Services',
     services: [
-      { label: 'Buy a Home', path: '/' },
-      { label: 'Rent a Home', path: '/' },
-      { label: 'Sell a Home', path: '/' },
-      { label: 'Property Management', path: '/' },
-      { label: 'Home Valuation', path: '/' },
+      { label: 'Buy a Home', path: '/services/buy-a-home' },
+      { label: 'Rent a Home', path: '/services/rent-a-home' },
+      { label: 'Sell a Home', path: '/services/sell-a-home' },
+      { label: 'Property Management', path: '/services/property-management' },
+      { label: 'Home Valuation', path: '/services/home-valuation' },
     ],
     newsletterHeading: 'Newsletter',
     newsletterText: 'Subscribe to our newsletter to get the latest updates and offers.',
@@ -51,6 +53,9 @@ export default function Footer() {
     propertyType: '',
     message: ''
   });
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribedEmail, setSubscribedEmail] = useState('');
+  const [isSubscribePopupOpen, setIsSubscribePopupOpen] = useState(false);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -80,6 +85,13 @@ Message: ${formData.message}`;
       message: ''
     });
     setIsQuoteFormOpen(false);
+  };
+
+  const handleNewsletterSubmit = (e) => {
+    e.preventDefault();
+    setSubscribedEmail(newsletterEmail.trim());
+    setNewsletterEmail('');
+    setIsSubscribePopupOpen(true);
   };
 
   if (content.enabled === false) return null;
@@ -247,7 +259,7 @@ Message: ${formData.message}`;
               <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>{content.quickLinksHeading}</h3>
               <ul className='space-y-3'>
                 {content.quickLinks.map((item) => <li key={item.label}>
-                  <Link to={item.path} className='group flex items-center gap-2 text-sm transition-colors hover:text-orange-500'>
+                  <Link to={item.label.toLowerCase() === 'services' && item.path === '/' ? '/services' : item.path} className='group flex items-center gap-2 text-sm transition-colors hover:text-orange-500'>
                     <IoIosArrowForward className='text-xs text-orange-500' />{item.label}
                   </Link>
                 </li>)}
@@ -258,7 +270,7 @@ Message: ${formData.message}`;
               <h3 className='text-white text-lg sm:text-xl font-bold mb-4 sm:mb-6'>{content.servicesHeading}</h3>
               <ul className='space-y-3'>
                 {content.services.map((item) => <li key={item.label}>
-                  <Link to={item.path} className='group flex items-center gap-2 text-sm transition-colors hover:text-orange-500'>
+                  <Link to={item.path === '/' ? getServicePath(item.label) : item.path} className='group flex items-center gap-2 text-sm transition-colors hover:text-orange-500'>
                     <IoIosArrowForward className='text-xs text-orange-500' />{item.label}
                   </Link>
                 </li>)}
@@ -270,16 +282,20 @@ Message: ${formData.message}`;
               <p className='text-gray-400 text-sm mb-4'>
                 {content.newsletterText}
               </p>
-              <div className='space-y-3'>
+              <form onSubmit={handleNewsletterSubmit} className='space-y-3'>
                 <input
                   type='email'
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder={content.newsletterPlaceholder}
+                  aria-label={content.newsletterPlaceholder}
                   className='w-full px-4 py-2.5 sm:py-3 text-sm bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-orange-500 transition-colors text-white'
                 />
-                <button className='w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 sm:py-3 text-sm rounded-lg transition-colors'>
+                <button type='submit' className='w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 sm:py-3 text-sm rounded-lg transition-colors'>
                   {content.newsletterButton}
                 </button>           
-              </div>
+              </form>
               
               {/* Social Media */}
               <div className='mt-6'>
@@ -315,6 +331,45 @@ Message: ${formData.message}`;
           </div>
         </div>
       </footer>
+
+      {isSubscribePopupOpen && (
+        <div
+          className='fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4'
+          onClick={() => setIsSubscribePopupOpen(false)}
+        >
+          <div
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='newsletter-success-title'
+            onClick={(e) => e.stopPropagation()}
+            className='relative w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl'
+          >
+            <button
+              type='button'
+              onClick={() => setIsSubscribePopupOpen(false)}
+              aria-label='Close subscription confirmation'
+              className='absolute right-4 top-4 text-gray-500 transition-colors hover:text-gray-800'
+            >
+              <IoMdClose className='text-2xl' />
+            </button>
+            <h2 id='newsletter-success-title' className='text-2xl font-bold text-gray-900'>
+              Thanks for subscribing!
+            </h2>
+            <p className='mt-3 text-gray-600'>
+              {subscribedEmail
+                ? `We received your subscription request for ${subscribedEmail}.`
+                : 'Thanks for joining our newsletter.'}
+            </p>
+            <button
+              type='button'
+              onClick={() => setIsSubscribePopupOpen(false)}
+              className='mt-6 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600'
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

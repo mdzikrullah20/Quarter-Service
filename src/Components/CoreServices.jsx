@@ -1,5 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useSiteData } from './SiteDataContext';
+import { getServicePath } from '../data/servicePages';
 
 export default function CoreServices() {
   const { getSection } = useSiteData();
@@ -10,13 +12,13 @@ export default function CoreServices() {
       id: 1,
       title: 'Buy a home',
       description: 'Over 1 million+ homes for sale available on the website, we can match you with a house you will want to call home.',
-      icon: 'https://haviosoft.com/bizrent/assets/images/blog/blog-1.png',
+      icon: 'https://images.unsplash.com/photo-1761013320045-d29e4f10bcbc?q=80&w=1317&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     },
     {
       id: 2,
       title: 'Rent a home',
       description: 'Over 1 million+ homes for sale available on the website, we can match you with a house you will want to call home.',
-      icon: 'https://haviosoft.com/bizrent/assets/images/blog/blog-2.png',
+      icon: 'https://plus.unsplash.com/premium_photo-1661964014750-963a28aeddea?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     },
     {
       id: 3,
@@ -60,8 +62,9 @@ export default function CoreServices() {
         {/* Cards Container */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
           {content.items.map((service) => (
-            <div
+            <Link
               key={service.id}
+              to={getServicePath(service.title)}
               className='bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col items-center text-center group cursor-pointer transform hover:-translate-y-2'
             >
               <div className='h-20 w-20 sm:h-24 sm:w-24 mb-4 sm:mb-5 rounded-full overflow-hidden bg-gray-50 flex items-center justify-center flex-shrink-0 group-hover:ring-4 group-hover:ring-orange-200 transition-all duration-300'>
@@ -77,7 +80,7 @@ export default function CoreServices() {
               <p className='text-xs sm:text-sm text-gray-600 leading-relaxed'>
                 {service.description}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

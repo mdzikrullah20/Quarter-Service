@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import { CiCalendarDate } from "react-icons/ci";
 import { MdOutlineKeyboardArrowLeft, MdChevronRight } from "react-icons/md";
 import { FaUserTie } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import { useSiteData } from "./SiteDataContext";
 import { defaultLatestNews } from "../data/latestNews";
 
 export default function Latest() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
-  const { getSection } = useSiteData();
+  const { getSection, properties } = useSiteData();
   const content = getSection('latest-news', {
     title: 'Latest News Feeds',
     items: defaultLatestNews,
@@ -78,7 +79,10 @@ export default function Latest() {
               >
                 {data.map((item, index) => (
                   <div key={index} className="w-full flex-shrink-0 px-2">
-                    <NewsCard data={item} />
+                    <NewsCard
+                      data={item}
+                      property={properties.length ? properties[index % properties.length] : null}
+                    />
                   </div>
                 ))}
               </div>
@@ -96,7 +100,10 @@ export default function Latest() {
               >
                 {[...data, ...data].map((item, index) => (
                   <div key={index} className="w-1/3 flex-shrink-0 px-3">
-                    <NewsCard data={item} />
+                    <NewsCard
+                      data={item}
+                      property={properties.length ? properties[(index % data.length) % properties.length] : null}
+                    />
                   </div>
                 ))}
               </div>
@@ -134,9 +141,13 @@ export default function Latest() {
   );
 }
 
-function NewsCard({ data }) {
+function NewsCard({ data, property }) {
   return (
-    <div className="w-full bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+    <Link
+      to={property ? `/properties/${property.id}` : "/properties"}
+      aria-label={`View property details for ${property?.address || data.title}`}
+      className="block w-full overflow-hidden rounded-lg bg-white shadow-lg transition-shadow duration-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+    >
       {/* Image Container */}
       <div className="h-64 w-full overflow-hidden">
         <img
@@ -170,11 +181,11 @@ function NewsCard({ data }) {
             <CiCalendarDate className="text-lg" />
             <span>{data.date}</span>
           </div>
-          <button className="text-sm font-bold text-red-600 hover:text-red-700 transition-colors">
+          <span className="text-sm font-bold text-red-600 transition-colors">
             READ MORE
-          </button>
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

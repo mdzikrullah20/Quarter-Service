@@ -24,6 +24,8 @@ export default function PropertyDetails() {
 
   if (!property) return <Navigate to="/properties" replace />;
 
+  const galleryImages = property.images.slice(0, 3);
+
   const requestQuote = (selectedProperty) => {
     openWhatsApp(
       `Hello, I'd like to get a quote for ${selectedProperty.address}.\n` +
@@ -42,13 +44,13 @@ export default function PropertyDetails() {
           <section aria-label="Property photos">
             <div className="overflow-hidden rounded-2xl bg-gray-200">
               <img
-                src={property.images[selectedImage]}
+                src={galleryImages[selectedImage]}
                 alt={`${property.address}, photo ${selectedImage + 1}`}
                 className="h-[320px] w-full object-cover sm:h-[500px]"
               />
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-3">
-              {property.images.map((image, index) => (
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {galleryImages.map((image, index) => (
                 <button
                   key={image}
                   type="button"

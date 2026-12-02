@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { IoIosArrowDown, IoIosArrowUp, IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import { FaQuoteLeft } from 'react-icons/fa';
 
-export default function FAQSection() {
+export default function FAQSection({ compact = false }) {
   const [openIndex, setOpenIndex] = useState(null);
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -86,20 +86,24 @@ export default function FAQSection() {
 
   return (
     <div className="w-full">
-      {/* Hero Section with Image */}
-      <div className="relative w-full h-96 bg-cover bg-center" style={{
-        backgroundImage: "url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1600&h=600&fit=crop')"
-      }}>
-        <div className="absolute inset-0 bg-black/60"></div>
-        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-4">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
-            Have Questions?
-          </h1>
-          <p className="text-xl sm:text-2xl text-gray-200 max-w-3xl">
-            We're here to help you navigate your real estate journey with confidence
-          </p>
-        </div>
-      </div>
+      {!compact && (
+        <>
+          {/* Hero Section with Image */}
+          <div className="relative w-full h-96 bg-cover bg-center" style={{
+            backgroundImage: "url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1600&h=600&fit=crop')"
+          }}>
+            <div className="absolute inset-0 bg-black/60"></div>
+            <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-4">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-4">
+                Have Questions?
+              </h1>
+              <p className="text-xl sm:text-2xl text-gray-200 max-w-3xl">
+                We're here to help you navigate your real estate journey with confidence
+              </p>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* FAQ Section */}
       <div className="w-full bg-gray-50 py-16 sm:py-20">
@@ -149,7 +153,8 @@ export default function FAQSection() {
       </div>
 
       {/* Testimonials Carousel */}
-      <div className="w-full bg-gradient-to-br from-orange-500 to-orange-600 py-16 sm:py-20">
+      {!compact && (
+        <div className="w-full bg-gradient-to-br from-orange-500 to-orange-600 py-16 sm:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="text-center mb-12">
@@ -240,27 +245,30 @@ export default function FAQSection() {
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Contact CTA Footer */}
-      <div className="w-full bg-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h3 className="text-3xl font-bold text-gray-800 mb-4">
-            Still have questions?
-          </h3>
-          <p className="text-gray-600 text-lg mb-8">
-            Our team is here to help. Contact us for personalized assistance.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold transition-colors text-lg">
-              Contact Us Now
-            </button>
-            <button className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-8 py-4 rounded-lg font-semibold transition-colors text-lg">
-              Schedule a Call
-            </button>
+      {!compact && (
+        <div className="w-full bg-white py-16">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 className="text-3xl font-bold text-gray-800 mb-4">
+              Still have questions?
+            </h3>
+            <p className="text-gray-600 text-lg mb-8">
+              Our team is here to help. Contact us for personalized assistance.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold transition-colors text-lg">
+                Contact Us Now
+              </button>
+              <button className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-8 py-4 rounded-lg font-semibold transition-colors text-lg">
+                Schedule a Call
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

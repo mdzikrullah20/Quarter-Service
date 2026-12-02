@@ -44,19 +44,22 @@ export default function Property() {
           {properties.map((property) => (
             <div key={property.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow group">
               <div className="relative overflow-hidden">
-                <img src={property.image} alt={property.address} className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-300" />
-                <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-sm font-semibold text-white ${property.status === 'For Rent' ? 'bg-blue-600' : 'bg-orange-500'}`}>
-                  {property.status}
-                </span>
+                <Link to={`/properties/${property.id}`} aria-label={`View ${property.address}`} className="block">
+                  <img src={property.image} alt={property.address} className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-300" />
+                  <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-sm font-semibold text-white ${property.status === 'For Rent' ? 'bg-blue-600' : 'bg-orange-500'}`}>
+                    {property.status}
+                  </span>
+                </Link>
                 <button 
                   onClick={() => toggleFavorite(property.id)}
                   className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-gray-100 transition-colors"
+                  aria-label={`Save ${property.address}`}
                 >
                   {favorites.includes(property.id) ? <MdFavorite className="text-xl text-red-500" /> : <MdFavoriteBorder className="text-xl text-gray-600" />}
                 </button>
               </div>
 
-              <div className="p-6">
+              <Link to={`/properties/${property.id}`} className="block p-6">
                 <h3 className="text-2xl font-bold text-gray-800 mb-2">{property.address}</h3>
                 <div className="flex items-center text-gray-600 mb-4"><IoLocationOutline className="mr-1" />{property.location}</div>
                 
@@ -71,9 +74,9 @@ export default function Property() {
                     {formatPropertyPrice(property)}
                     {property.status === 'For Rent' && <span className="ml-1 text-xs font-normal text-gray-500">/mo</span>}
                   </span>
-                  <Link to={`/properties/${property.id}`} className="rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-800">Details</Link>
+                  <span className="rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white transition-colors group-hover:bg-blue-800">Details</span>
                 </div>
-              </div>
+              </Link>
             </div>
           ))}
         </div>
