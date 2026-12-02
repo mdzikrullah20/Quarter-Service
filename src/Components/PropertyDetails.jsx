@@ -6,20 +6,15 @@ import { PiBathtubLight } from 'react-icons/pi';
 import { BiArea } from 'react-icons/bi';
 import { formatPropertyPrice } from '../data/properties';
 import { usePropertyCart } from './PropertyCartContext';
+import { useQuoteRequest } from './QuoteRequestContext';
 import { useSiteData } from './SiteDataContext';
-
-const WHATSAPP_NUMBER = '918084872966';
-
-function openWhatsApp(message) {
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
 
 export default function PropertyDetails() {
   const { id } = useParams();
   const { properties } = useSiteData();
   const property = properties.find((item) => item.id === Number(id));
   const { addProperty, hasProperty } = usePropertyCart();
+  const { openQuoteRequest } = useQuoteRequest();
   const [selectedImage, setSelectedImage] = useState(0);
 
   if (!property) return <Navigate to="/properties" replace />;
@@ -27,8 +22,8 @@ export default function PropertyDetails() {
   const galleryImages = property.images.slice(0, 3);
 
   const requestQuote = (selectedProperty) => {
-    openWhatsApp(
-      `Hello, I'd like to get a quote for ${selectedProperty.address}.\n` +
+    openQuoteRequest(
+      `I'm interested in ${selectedProperty.address} (${selectedProperty.status}). ` +
       `Price: ${formatPropertyPrice(selectedProperty)}${selectedProperty.status === 'For Rent' ? ' / month' : ''}`,
     );
   };

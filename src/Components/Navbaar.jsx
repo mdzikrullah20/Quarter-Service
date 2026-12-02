@@ -6,11 +6,13 @@ import { HiMenu, HiX } from "react-icons/hi";
 import { Link, useNavigate } from "react-router-dom";
 import { usePropertyCart } from "./PropertyCartContext";
 import { useSiteData } from "./SiteDataContext";
+import { useQuoteRequest } from "./QuoteRequestContext";
 import { defaultLatestNews } from "../data/latestNews";
 
 function Navbar() {
   const { propertyIds } = usePropertyCart();
   const { properties, sections, getSection } = useSiteData();
+  const { openQuoteRequest } = useQuoteRequest();
   const navigate = useNavigate();
   const navigation = getSection('navigation', {
     logoImage: '',
@@ -28,7 +30,6 @@ function Navbar() {
   });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const allData = useMemo(() => {
@@ -80,27 +81,7 @@ function Navbar() {
     setIsSearchOpen(false);
   };
 
-  const handleQuoteRequest = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const message = [
-      `Hello, my name is ${formData.get('name')}.`,
-      `Email: ${formData.get('email')}`,
-      `Phone: ${formData.get('phone')}`,
-      `Property type: ${formData.get('propertyType')}`,
-      `Message: ${formData.get('message')}`,
-    ].join('\n');
-    const whatsappNumber = String(sections.contact?.whatsappNumber || '918084872966').replace(/\D/g, '');
-    window.open(
-      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer',
-    );
-    setIsQuoteModalOpen(false);
-  };
-
   return (
-    <>
     <nav className="bg-white shadow-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -136,7 +117,7 @@ function Navbar() {
 
                   <button
                     type="button"
-                    onClick={() => setIsQuoteModalOpen(true)}
+                    onClick={() => openQuoteRequest()}
               className="hidden md:inline-flex items-center rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
             >
               Request Quote
@@ -216,7 +197,7 @@ function Navbar() {
                 type="button"
                 onClick={() => {
                   setIsMenuOpen(false);
-                  setIsQuoteModalOpen(true);
+                  openQuoteRequest();
                 }}
                 className="mx-2 mt-1 rounded-lg bg-orange-500 px-4 py-3 text-center font-semibold text-white transition-colors hover:bg-orange-600"
               >
@@ -233,67 +214,6 @@ function Navbar() {
         )}
       </div>
     </nav>
-    {isQuoteModalOpen && (
-      <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-        onClick={() => setIsQuoteModalOpen(false)}
-      >
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="request-quote-title"
-          onClick={(event) => event.stopPropagation()}
-          className="hide-scrollbar relative max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
-        >
-          <button
-            type="button"
-            onClick={() => setIsQuoteModalOpen(false)}
-            aria-label="Close quote request"
-            className="absolute right-4 top-4 text-2xl text-gray-500 hover:text-gray-800"
-          >
-            <HiX />
-          </button>
-          <h2 id="request-quote-title" className="pr-8 text-2xl font-bold text-gray-900">
-            Request a Quote
-          </h2>
-          <p className="mt-2 text-gray-600">Share your details and we’ll help with your property needs.</p>
-
-          <form onSubmit={handleQuoteRequest} className="mt-6 space-y-4">
-            <label className="block text-sm font-semibold text-gray-700">
-              Your name
-              <input name="name" required autoComplete="name" className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
-            </label>
-            <label className="block text-sm font-semibold text-gray-700">
-              Email address
-              <input name="email" type="email" required autoComplete="email" className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
-            </label>
-            <label className="block text-sm font-semibold text-gray-700">
-              Phone number
-              <input name="phone" type="tel" required autoComplete="tel" className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
-            </label>
-            <label className="block text-sm font-semibold text-gray-700">
-              Property type
-              <select name="propertyType" required defaultValue="" className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                <option value="" disabled>Select a service</option>
-                <option value="Buy">Buy a home</option>
-                <option value="Rent">Rent a home</option>
-                <option value="Sell">Sell a home</option>
-                <option value="Property Management">Property management</option>
-                <option value="Home Valuation">Home valuation</option>
-              </select>
-            </label>
-            <label className="block text-sm font-semibold text-gray-700">
-              Message
-              <textarea name="message" required rows="3" className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
-            </label>
-            <button type="submit" className="w-full rounded-lg bg-orange-500 px-5 py-3 font-semibold text-white transition-colors hover:bg-orange-600">
-              Continue on WhatsApp
-            </button>
-          </form>
-        </section>
-      </div>
-    )}
-    </>
   );
 }
 

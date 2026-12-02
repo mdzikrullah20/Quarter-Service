@@ -4,12 +4,14 @@ import { IoBedOutline } from 'react-icons/io5';
 import { PiBathtubLight } from 'react-icons/pi';
 import { BiArea } from 'react-icons/bi';
 import { formatPropertyPrice } from '../data/properties';
+import { useQuoteRequest } from './QuoteRequestContext';
 import { useSiteData } from './SiteDataContext';
 import { servicePages } from '../data/servicePages';
 
 export default function ServiceDetails() {
   const { slug } = useParams();
   const service = servicePages[slug];
+  const { openQuoteRequest } = useQuoteRequest();
   const { properties } = useSiteData();
   const listingStatus = slug === 'rent-a-home' ? 'For Rent' : 'For Sale';
   const featuredProperties = properties
@@ -29,12 +31,22 @@ export default function ServiceDetails() {
           <p className="font-semibold uppercase tracking-[0.2em] text-orange-300">Our Services</p>
           <h1 className="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl">{service.title}</h1>
           <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-gray-100">{service.description}</p>
-          <Link
-            to={service.actionPath}
-            className="mt-8 inline-flex rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
-          >
-            {service.action}
-          </Link>
+          {service.actionPath === '/contact' ? (
+            <button
+              type="button"
+              onClick={() => openQuoteRequest(`I'm interested in your ${service.title} service.`)}
+              className="mt-8 inline-flex rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+            >
+              {service.action}
+            </button>
+          ) : (
+            <Link
+              to={service.actionPath}
+              className="mt-8 inline-flex rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white transition-colors hover:bg-orange-600"
+            >
+              {service.action}
+            </Link>
+          )}
         </div>
       </header>
 

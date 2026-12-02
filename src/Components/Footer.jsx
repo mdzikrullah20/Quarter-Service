@@ -6,9 +6,11 @@ import { BiMessageRoundedDots } from 'react-icons/bi';
 import { Link } from 'react-router-dom';
 import { useSiteData } from './SiteDataContext';
 import { getServicePath } from '../data/servicePages';
+import { useQuoteRequest } from './QuoteRequestContext';
 
 export default function Footer() {
   const { getSection } = useSiteData();
+  const { openQuoteRequest } = useQuoteRequest();
   const content = getSection('footer', {
     aboutHeading: 'About Us',
     aboutText: 'We are a real estate company dedicated to helping you find your dream home. With over 1 million+ properties, we make it easy to buy, sell, or rent.',
@@ -44,48 +46,9 @@ export default function Footer() {
       { label: 'Cookie Policy', path: '/' },
     ],
   });
-  const [isQuoteFormOpen, setIsQuoteFormOpen] = useState(false);
-  const [formData, setFormData] = useState({
-  
-    name: '',
-    email: '',
-    phone: '',
-    propertyType: '',
-    message: ''
-  });
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribedEmail, setSubscribedEmail] = useState('');
   const [isSubscribePopupOpen, setIsSubscribePopupOpen] = useState(false);
-
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const message = `Hello! I'm interested in getting a quote.
-    
-Name: ${formData.name}
-Email: ${formData.email}
-Phone: ${formData.phone}
-Property Type: ${formData.propertyType}
-Message: ${formData.message}`;
-    
-    const whatsappUrl = `https://wa.me/918084872966?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-    
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      propertyType: '',
-      message: ''
-    });
-    setIsQuoteFormOpen(false);
-  };
 
   const handleNewsletterSubmit = (e) => {
     e.preventDefault();
@@ -111,123 +74,13 @@ Message: ${formData.message}`;
 
       {/* Get Best Quote Button */}
       <button
-        onClick={() => setIsQuoteFormOpen(!isQuoteFormOpen)}
+        type='button'
+        onClick={() => openQuoteRequest()}
+        aria-label='Get best quote'
         className='fixed bottom-4 sm:bottom-8 right-4 sm:right-8 bg-orange-500 hover:bg-orange-600 text-white px-3 py-3 sm:px-4 sm:py-4 rounded-full shadow-2xl hover:scale-110 transition-all duration-300 z-50'
       >
         <BiMessageRoundedDots className='text-xl sm:text-2xl' />
       </button>
-
-      {/* Quote Form Popup - Responsive */}
-      {isQuoteFormOpen && (
-        <div className='fixed inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-8 sm:left-8 sm:w-full sm:max-w-md bg-white rounded-2xl shadow-2xl z-50 border-2 max-h-[calc(100vh-100px)] overflow-hidden flex flex-col'>
-          {/* Form Header */}
-          <div className='flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 flex-shrink-0'>
-            <h3 className='text-lg sm:text-xl font-bold text-gray-800'>Get Best Quote</h3>
-            <button
-              onClick={() => setIsQuoteFormOpen(false)}
-              className='text-gray-500 hover:text-gray-700 p-1'
-            >
-              <IoMdClose className='text-2xl' />
-            </button>
-          </div>
-
-          {/* Form Body - Scrollable */}
-          <div className='p-4 sm:p-6 space-y-3 sm:space-y-4 overflow-y-auto flex-1'>
-            <div>
-              <label className='block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2'>
-                Your Name *
-              </label>
-              <input
-                type='text'
-                name='name'
-                value={formData.name}
-                onChange={handleInputChange}
-                required
-                placeholder='Enter your name'
-                className='w-full px-3 sm:px-4 py-2 sm:py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-colors'
-              />
-            </div>
-
-            <div>
-              <label className='block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2'>
-                Email Address *
-              </label>
-              <input
-                type='email'
-                name='email'
-                value={formData.email}
-                onChange={handleInputChange}
-                required
-                placeholder='Enter your email'
-                className='w-full px-3 sm:px-4 py-2 sm:py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-colors'
-              />
-            </div>
-
-            <div>
-              <label className='block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2'>
-                Phone Number *
-              </label>
-              <input
-                type='tel'
-                name='phone'
-                value={formData.phone}
-                onChange={handleInputChange}
-                required
-                placeholder='Enter your phone'
-                className='w-full px-3 sm:px-4 py-2 sm:py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-colors'
-              />
-            </div>
-
-            <div>
-              <label className='block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2'>
-                Property Type *
-              </label>
-              <select
-                name='propertyType'
-                value={formData.propertyType}
-                onChange={handleInputChange}
-                required
-                className='w-full px-3 sm:px-4 py-2 sm:py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-colors'
-              >
-                <option value=''>Select property type</option>
-                <option value='Buy'>Buy a Home</option>
-                <option value='Rent'>Rent a Home</option>
-                <option value='Sell'>Sell a Home</option>
-                <option value='Commercial'>Commercial Property</option>
-              </select>
-            </div>
-
-            <div>
-              <label className='block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2'>
-                Message
-              </label>
-              <textarea
-                name='message'
-                value={formData.message}
-                onChange={handleInputChange}
-                rows='3'
-                placeholder='Tell us about your requirements'
-                className='w-full px-3 sm:px-4 py-2 sm:py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 transition-colors resize-none'
-              ></textarea>
-            </div>
-
-            <button
-              onClick={handleSubmit}
-              className='w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2.5 sm:py-3 text-sm sm:text-base rounded-lg transition-colors flex items-center justify-center gap-2'
-            >
-              Send Message
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Overlay */}
-      {isQuoteFormOpen && (
-        <div
-          onClick={() => setIsQuoteFormOpen(false)}
-          className='fixed inset-0 bg-black bg-opacity-50 z-40'
-        ></div>
-      )}
 
       <footer className='w-full bg-gray-900 text-gray-300'>
         {/* Main Footer Content */}

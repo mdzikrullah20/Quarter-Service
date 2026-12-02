@@ -16,6 +16,7 @@ import PropertyInquiry from "./Components/PropertyInquiry";
 import LatestNewsDetails from "./Components/LatestNewsDetails";
 import { PropertyCartProvider } from "./Components/PropertyCartContext";
 import { SiteDataProvider } from "./Components/SiteDataContext";
+import { QuoteRequestProvider } from "./Components/QuoteRequestContext";
 import SiteMetadata from "./Components/SiteMetadata";
 import AdminPanel from "./Components/AdminPanel";
 
@@ -56,7 +57,9 @@ function App() {
   return (
     <PropertyCartProvider>
       <SiteDataProvider>
-        <AppContent />
+        <QuoteRequestProvider>
+          <AppContent />
+        </QuoteRequestProvider>
       </SiteDataProvider>
     </PropertyCartProvider>
   );
