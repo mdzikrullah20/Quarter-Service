@@ -41,9 +41,9 @@ export default function Footer() {
     followHeading: 'Follow Us',
     copyright: '© 2024 Real Estate. All rights reserved.',
     policies: [
-      { label: 'Privacy Policy', path: '/' },
-      { label: 'Terms of Service', path: '/' },
-      { label: 'Cookie Policy', path: '/' },
+      { label: 'Privacy Policy', path: '/privacy-policy' },
+      { label: 'Terms of Service', path: '/terms-of-service' },
+      { label: 'Cookie Policy', path: '/cookie-policy' },
     ],
   });
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -178,7 +178,15 @@ export default function Footer() {
             <div className='flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-400'>
               <p className='text-xs sm:text-sm text-center md:text-left'>{content.copyright}</p>
               <div className='flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm'>
-                {content.policies.map((item) => <a key={item.label} href={item.path} className='transition-colors hover:text-orange-500'>{item.label}</a>)}
+                {content.policies.map((item) => {
+                  const policyPath = {
+                    'Privacy Policy': '/privacy-policy',
+                    'Terms of Service': '/terms-of-service',
+                    'Cookie Policy': '/cookie-policy',
+                  }[item.label] || item.path;
+
+                  return <Link key={item.label} to={policyPath} className='transition-colors hover:text-orange-500'>{item.label}</Link>;
+                })}
               </div>
             </div>
           </div>

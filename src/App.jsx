@@ -19,6 +19,7 @@ import { SiteDataProvider } from "./Components/SiteDataContext";
 import { QuoteRequestProvider } from "./Components/QuoteRequestContext";
 import SiteMetadata from "./Components/SiteMetadata";
 import AdminPanel from "./Components/AdminPanel";
+import LegalPage from "./Components/LegalPage";
 
 function AppContent() {
   const { pathname } = useLocation();
@@ -37,6 +38,9 @@ function AppContent() {
           <Route path="/services" element={<ServicesOverview />} />
           <Route path="/services/:slug" element={<ServiceDetails />} />
           <Route path="/reviews" element={<Review />} />
+          <Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} />
+          <Route path="/terms-of-service" element={<LegalPage slug="terms-of-service" />} />
+          <Route path="/cookie-policy" element={<LegalPage slug="cookie-policy" />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/properties/:id" element={<PropertyDetails />} />
           <Route path="/news/article/:articleIndex" element={<LatestNewsDetails />} />
